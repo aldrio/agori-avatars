@@ -11,6 +11,29 @@ function SvgHatTurban(props: React.SVGProps<SVGSVGElement>) {
       xmlns="http://www.w3.org/2000/svg"
       {...props}
     >
+      <mask
+        id={`${prefix}hairFrontMask`}
+        mask-type="alpha"
+        maskUnits="userSpaceOnUse"
+        x={30}
+        y={25}
+        width={39}
+        height={28}
+      >
+        <path
+          d="M32.5 52.5005L30.5 25.0005H69L67.5 52.0005C65 50.5 65.7 49.7 64.5 48.5C63 47 61.5466 46.2444 59 42C56 37 51 41.5 49.5 35.5C49 42 44 37.5005 42 41.5005C39.5 46.5005 37.5 44.5005 35.5 48.0005C33.5 51.5005 34.5 51 32.5 52.5005Z"
+          fill="white"
+        />
+      </mask>
+      <mask
+        id={`${prefix}hairBackMask`}
+        mask-type="alpha"
+        maskUnits="userSpaceOnUse"
+        x={0}
+        y={0}
+        width={100}
+        height={100}
+      ></mask>
       <path
         d="M38.8662 33.4375C38.8662 33.4375 42.7246 31.4335 49.9996 31.4335C57.5662 31.4335 61.9662 33.4375 61.9662 33.4375V27.4821H38.8662V33.4375Z"
         fill="#F2E6D0"

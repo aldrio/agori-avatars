@@ -39,15 +39,13 @@ function SvgHatHijab(props: React.SVGProps<SVGSVGElement>) {
         id={`${prefix}hairFrontMask`}
         mask-type="alpha"
         maskUnits="userSpaceOnUse"
-        x={0}
+        x={33}
         y={22}
-        width={100}
-        height={48}
+        width={34}
+        height={47}
       >
         <path
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M50 22C40.6112 22 33 29.6112 33 39V41.1933C23.0253 42.6368 12.3765 45.258 0 49.0245V54.9167C0 54.9167 31.7022 69.9816 50.2227 69.9816C68.7433 69.9816 100 54.9166 100 54.9166V49.0245C87.6697 45.0692 77.0428 42.4137 67 41.0239V39C67 29.6112 59.3888 22 50 22Z"
+          d="M33 39C33 29.6112 40.6112 22 50 22C59.3888 22 67 29.6112 67 39V52C67 61.3888 59.3888 69 50 69C40.6112 69 33 61.3888 33 52V39Z"
           fill="white"
         />
       </mask>

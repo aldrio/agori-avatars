@@ -111,4 +111,5 @@ export { default as ShirtFormal } from "./ShirtFormal";
 export { default as ShirtHoodie } from "./ShirtHoodie";
 export { default as ShirtOveralls } from "./ShirtOveralls";
 export { default as ShirtTankTop } from "./ShirtTankTop";
+export { default as ShirtUNeck } from "./ShirtUNeck";
 export { default as ShirtVNeck } from "./ShirtVNeck";

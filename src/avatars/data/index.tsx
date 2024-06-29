@@ -507,6 +507,7 @@ export const Pieces: Record<PieceId, Piece> = {
         { id: "Hoodie", Component: SVG.ShirtHoodie },
         { id: "Blazer", Component: SVG.ShirtBlazer },
         { id: "VNeck", Component: SVG.ShirtVNeck },
+        { id: "UNeck", Component: SVG.ShirtUNeck },
         { id: "Formal", Component: SVG.ShirtFormal },
         { id: "TankTop", Component: SVG.ShirtTankTop },
         { id: "Overalls", Component: SVG.ShirtOveralls },
