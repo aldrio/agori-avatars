@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: website
+    name: agori-avatars-website
     runtime: static
     buildCommand: yarn build
     staticPublishPath: ./dist
