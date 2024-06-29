@@ -6,3 +6,7 @@ services:
     staticPublishPath: ./dist
     domains:
       - www.agori.app
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /
