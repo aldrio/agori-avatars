@@ -5,6 +5,10 @@ import {
   TbCamera,
   TbDice3,
 } from "react-icons/tb";
+import {
+  TransitionGroup,
+  CSSTransition,
+} from "react-transition-group";
 
 import {
   AvatarDesign,
@@ -15,9 +19,13 @@ import {
 } from "../avatars";
 import { cn } from "../utils/cn";
 
+
+import "./preview.css";
+
 export interface PreviewProps {
   className?: string;
   design: AvatarDesignData;
+  designGeneration: number;
   onRandomize: () => void;
   canRedo: boolean;
   canUndo: boolean;
@@ -31,6 +39,7 @@ export interface PreviewProps {
 export function Preview({
   className,
   design,
+  designGeneration,
   onRandomize,
   canUndo,
   canRedo,
@@ -48,13 +57,28 @@ export function Preview({
   const isDark = Color(backdropColor).isDark();
 
   return (
-    <div className={cn("transition-colors", className)}>
-      <div
-        className="absolute top-0 left-0 bottom-0 right-0"
-        style={{ backgroundColor: backdropColor }}
-      >
-        <AvatarDesign design={design} avatarStyle={AvatarStyle.Transparent} />
-      </div>
+    <div
+      className={cn(
+        className,
+        "transition-colors absolute top-0 left-0 bottom-0 right-0 overflow-hidden",
+      )}
+      style={{ backgroundColor: backdropColor }}
+    >
+      <TransitionGroup appear>
+        <CSSTransition
+          key={designGeneration}
+          classNames="slide"
+          timeout={250}
+          in
+        >
+          <div className={cn("absolute top-0 left-0 bottom-0 right-0")}>
+            <AvatarDesign
+              design={design}
+              avatarStyle={AvatarStyle.Transparent}
+            />
+          </div>
+        </CSSTransition>
+      </TransitionGroup>
       <div className="absolute top-0 left-0 p-4">
         <OverlayButton
           onClick={onRandomize}

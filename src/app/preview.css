@@ -1,0 +1,30 @@
+.slide-appear-active,
+.slide-appear-done {
+  animation-name: slide-up;
+  animation-duration: 0.25s;
+  animation-direction: normal;
+  animation-fill-mode: both;
+  animation-delay: 0.5s;
+}
+.slide-enter {
+  animation-name: slide-up;
+  animation-duration: 0.25s;
+  animation-direction: normal;
+  animation-fill-mode: both;
+  z-index: 1;
+}
+.slide-exit {
+  animation-name: slide-up;
+  animation-duration: 0.25s;
+  animation-direction: reverse;
+  animation-fill-mode: both;
+}
+
+@keyframes slide-up {
+  0% {
+    transform: translateY(100%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
