@@ -5,10 +5,7 @@ import {
   TbCamera,
   TbDice3,
 } from "react-icons/tb";
-import {
-  TransitionGroup,
-  CSSTransition,
-} from "react-transition-group";
+import { TransitionGroup, CSSTransition } from "react-transition-group";
 
 import {
   AvatarDesign,
@@ -18,7 +15,6 @@ import {
   downloadAvatar,
 } from "../avatars";
 import { cn } from "../utils/cn";
-
 
 import "./preview.css";
 
@@ -68,7 +64,7 @@ export function Preview({
         <CSSTransition
           key={designGeneration}
           classNames="slide"
-          timeout={250}
+          timeout={10000}
           in
         >
           <div className={cn("absolute top-0 left-0 bottom-0 right-0")}>
@@ -79,7 +75,7 @@ export function Preview({
           </div>
         </CSSTransition>
       </TransitionGroup>
-      <div className="absolute top-0 left-0 p-4">
+      <div className="absolute top-0 left-0 p-4 z-50">
         <OverlayButton
           onClick={onRandomize}
           className={isDark ? "bg-white" : "bg-black"}
@@ -90,7 +86,7 @@ export function Preview({
           />
         </OverlayButton>
       </div>
-      <div className="absolute bottom-0 left-0 p-4 flex flex-row gap-2">
+      <div className="absolute bottom-0 left-0 p-4 flex flex-row gap-2 z-50">
         <OverlayButton
           onClick={onUndo}
           disabled={!canUndo}
@@ -112,7 +108,7 @@ export function Preview({
           />
         </OverlayButton>
       </div>
-      <div className="absolute bottom-0 right-0 p-4">
+      <div className="absolute bottom-0 right-0 p-4 z-50">
         <OverlayButton
           onClick={camera}
           className={isDark ? "bg-white" : "bg-black"}
