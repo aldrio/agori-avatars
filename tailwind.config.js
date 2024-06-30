@@ -25,7 +25,7 @@ export default {
         desktop: "1024px",
       },
       fontFamily: {
-        sans: ["Patrick Hand", ...defaultTheme.fontFamily.sans],
+        title: ["Lilita One", ...defaultTheme.fontFamily.sans],
       },
     },
   },

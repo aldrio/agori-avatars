@@ -371,10 +371,10 @@
   resolved "https://registry.yarnpkg.com/@eslint/js/-/js-8.57.0.tgz#a5417ae8427873f1dd08b70b3574b453e67b5f7f"
   integrity sha512-Ys+3g2TaW7gADOJzPt83SJtCDhMjndcDMFVQ/Tj9iA1BfJzFKD9mAUXT3OenpuPHbI6P/myECxRJrofUsDx/5g==
 
-"@fontsource/patrick-hand@^5.0.20":
+"@fontsource/lilita-one@^5.0.20":
   version "5.0.20"
-  resolved "https://registry.yarnpkg.com/@fontsource/patrick-hand/-/patrick-hand-5.0.20.tgz#d991b7ec5508fb1ac1f3c87a9b719ec68b83ce4c"
-  integrity sha512-gGj5dR/brFWRj2F82Be0fMmOI5gaqb++b0CQxHhNqGBMWKZ3jjmGf25d0XZZBLGeduaTG3McvQMqBLkRLwot1Q==
+  resolved "https://registry.yarnpkg.com/@fontsource/lilita-one/-/lilita-one-5.0.20.tgz#b4c76219cf2d39bd4493a159fc1d37ecdf4d1140"
+  integrity sha512-+BCAjg9MH0Kj+Wngm9yHMNzIW8MQrOay2luIRyxVCT10r0v8Bfrrou4dd0dQAVTL7z3lGMTOA/xhHZZtpHFVbg==
 
 "@humanwhocodes/config-array@^0.11.14":
   version "0.11.14"

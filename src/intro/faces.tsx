@@ -174,6 +174,7 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
 
   return (
     <div className="h-full w-full overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-full bg-primary-500 root-transition" />
       <div ref={containerRef} className="relative" />
     </div>
   );

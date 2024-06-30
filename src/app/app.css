@@ -2,21 +2,30 @@
   opacity: 0;
   scale: 0.9;
 }
-.fade-exit .root-transition {
-  opacity: 1;
-  scale: 1;
+.fade-enter .root-transition-scale {
+  scale: 0.9;
 }
 .fade-enter-active .root-transition {
   opacity: 1;
   scale: 1;
 }
+
+.fade-exit .root-transition {
+  opacity: 1;
+  scale: 1;
+}
 .fade-exit-active .root-transition {
   opacity: 0;
+}
+.fade-exit-active .root-transition-scale {
   scale: 0.9;
 }
+
 .fade-enter-active .root-transition,
 .fade-exit-active .root-transition {
-  transition: opacity 500ms, scale 250ms;
+  transition:
+    opacity 500ms,
+    scale 250ms;
 }
 
 .fade-exit-active {

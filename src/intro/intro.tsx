@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { TbArrowRight } from "react-icons/tb";
 
 import { Layout } from "../layout/layout";
 
@@ -15,9 +16,11 @@ export function Intro({ onStart }: IntroProps) {
     <Layout
       preview={<Faces ref={facesRef} />}
       editor={
-        <div className="root-transition w-full h-full flex flex-col justify-center desktop:text-end desktop:items-end gap-8 p-16">
-          <h1 className="text-8xl font-black wght-800">Agori Avatars</h1>
-          <p className="text-3xl">
+        <div className="root-transition w-full h-full flex flex-col justify-center desktop:text-end desktop:items-end gap-8 p-8 lg:p-16">
+          <h1 className="text-6xl md:text-7xl font-bold text-slate-800 font-title">
+            Agori Avatars
+          </h1>
+          <p className="text-2xl md:text-3xl text-slate-600 font-light">
             Create your own unique avatars! Express your personality with a fun
             and colorful design.
           </p>
@@ -31,13 +34,16 @@ export function Intro({ onStart }: IntroProps) {
                 facesRef.current.exit();
                 onStart();
               }}
-              className="font-bold rounded-xl px-8 py-3 text-3xl text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
+              className="rounded-xl px-8 py-3 text-3xl text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 font-title"
             >
-              Start
+              <span className="flex flex-row gap-4 items-center">
+                Start!
+                <TbArrowRight />
+              </span>
             </button>
           </div>
 
-          <p>
+          <p className="text-slate-600">
             By{" "}
             <a
               href="https://www.aldr.io"

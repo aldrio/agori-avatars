@@ -74,7 +74,7 @@ export function Designer() {
           onDesignChange={onDesignChange}
           // we want the editor to fit the parent container so we'll use absolute positioning
           // so it doesn't cause the parent to grow
-          className="root-transition absolute top-0 left-0 right-0 bottom-0"
+          className="root-transition root-transition-scale absolute top-0 left-0 right-0 bottom-0"
         />
       }
     />
