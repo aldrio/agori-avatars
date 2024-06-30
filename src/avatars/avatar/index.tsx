@@ -81,7 +81,9 @@ function InnerAvatar({ avatarStyle }: Omit<AvatarDesignProps, "design">) {
           }
         />
       </g>
-      <use href={`#${prefix}ears`} />
+      {!["Hijab", "Turban"].includes(design.hat) && (
+        <use href={`#${prefix}ears`} />
+      )}
       <use
         href={`#${prefix}face`}
         mask={isCircle ? `url(#${prefix}backdrop)` : undefined}

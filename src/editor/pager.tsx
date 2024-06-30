@@ -175,7 +175,7 @@ export function Pager({ className, pages }: PagerProps) {
         ))}
         <div
           ref={navigationIndicatorRef}
-          className="absolute h-2 bg-[#6610F2] "
+          className="absolute h-2 bg-primary-500 "
         />
       </div>
     </div>

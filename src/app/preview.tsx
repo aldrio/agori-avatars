@@ -48,11 +48,11 @@ export function Preview({
   const isDark = Color(backdropColor).isDark();
 
   return (
-    <div
-      className={cn("relative transition-colors", className)}
-      style={{ backgroundColor: backdropColor }}
-    >
-      <div className="absolute top-0 left-0 bottom-0 right-0">
+    <div className={cn("transition-colors", className)}>
+      <div
+        className="absolute top-0 left-0 bottom-0 right-0"
+        style={{ backgroundColor: backdropColor }}
+      >
         <AvatarDesign design={design} avatarStyle={AvatarStyle.Transparent} />
       </div>
       <div className="absolute top-0 left-0 p-4">

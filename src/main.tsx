@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
+import "@fontsource/patrick-hand";
+
 import { App } from "./app/app.tsx";
 import "./index.css";
 
