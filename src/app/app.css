@@ -1,0 +1,33 @@
+.fade-enter .root-transition {
+  opacity: 0;
+  scale: 0.9;
+}
+.fade-exit .root-transition {
+  opacity: 1;
+  scale: 1;
+}
+.fade-enter-active .root-transition {
+  opacity: 1;
+  scale: 1;
+}
+.fade-exit-active .root-transition {
+  opacity: 0;
+  scale: 0.9;
+}
+.fade-enter-active .root-transition,
+.fade-exit-active .root-transition {
+  transition: opacity 500ms, scale 250ms;
+}
+
+.fade-exit-active {
+  pointer-events: none;
+}
+
+.fade-enter-active,
+.fade-exit-active {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  overflow: hidden;
+}

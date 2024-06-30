@@ -11,6 +11,7 @@ export function Designer() {
   const [design, setDesign] = useState<AvatarDesignData>(() => {
     return getRandomAvatarDesignData();
   });
+  const [designGeneration, setDesignGeneration] = useState(0);
 
   const [undoStack, setUndoStack] = useState<AvatarDesignData[]>([]);
   const [redoStack, setRedoStack] = useState<AvatarDesignData[]>([]);
@@ -26,6 +27,7 @@ export function Designer() {
   // set a random avatar
   const randomize = () => {
     onDesignChange(getRandomAvatarDesignData());
+    setDesignGeneration(designGeneration + 1);
   };
 
   // undo
@@ -56,7 +58,9 @@ export function Designer() {
     <Layout
       preview={
         <Preview
+          className="root-transition"
           design={design}
+          designGeneration={designGeneration}
           onRandomize={randomize}
           canUndo={undoStack.length > 0}
           canRedo={redoStack.length > 0}
@@ -70,7 +74,7 @@ export function Designer() {
           onDesignChange={onDesignChange}
           // we want the editor to fit the parent container so we'll use absolute positioning
           // so it doesn't cause the parent to grow
-          className="absolute top-0 left-0 right-0 bottom-0"
+          className="root-transition absolute top-0 left-0 right-0 bottom-0"
         />
       }
     />

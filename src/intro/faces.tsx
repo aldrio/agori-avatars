@@ -1,14 +1,48 @@
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 
 import styles from "./faces.module.css";
 
-export interface FacesProps {}
+interface Face {
+  spriteIndex: number;
+  offsetX: number;
+  offsetY: number;
+  isEvenColumn: boolean;
+  el: HTMLDivElement;
+  isHidden: boolean;
+  lastHidden: number;
+}
+
+export interface FacesHandle {
+  exit: () => void;
+}
+
+export interface FacesProps {
+  ref: React.Ref<FacesHandle>;
+}
 
 /**
  * A bunch of avatar faces that move around the screen
  */
-export function Faces() {
+export const Faces = forwardRef((_props: FacesProps, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const isExitingRef = useRef(false);
+  const facesRef = useRef<Face[]>([]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      exit: () => {
+        isExitingRef.current = true;
+
+        facesRef.current.forEach((face) => {
+          setTimeout(() => {
+            face.isHidden = true;
+          }, Math.random() * 250);
+        });
+      },
+    }),
+    [],
+  );
 
   useEffect(() => {
     let running = true;
@@ -32,7 +66,7 @@ export function Faces() {
       Math.random() * spriteSheetColumns * spriteSheetRows,
     );
 
-    const render = (face: (typeof faces)[number]) => {
+    const render = (face: Face) => {
       // position on the screen
       face.el.style.left = `${face.offsetX}px`;
       face.el.style.top = `${face.offsetY - (face.isEvenColumn ? 0 : gridCellSize / 2)}px`;
@@ -48,27 +82,29 @@ export function Faces() {
       face.el.style.animationName = face.isHidden ? styles.hide : styles.show;
     };
 
-    const faces = Array.from({ length: gridColumns * gridRows }).map((_, i) => {
-      // the position on the grid, in terms of how offset it is from
-      // the moving container
-      const offsetX = Math.floor(i / gridColumns) * gridCellSize;
-      const offsetY = (i % gridRows) * gridCellSize;
+    facesRef.current = Array.from({ length: gridColumns * gridRows }).map(
+      (_, i) => {
+        // the position on the grid, in terms of how offset it is from
+        // the moving container
+        const offsetX = Math.floor(i / gridColumns) * gridCellSize;
+        const offsetY = (i % gridRows) * gridCellSize;
 
-      const el = document.createElement("div");
-      container.appendChild(el);
-      el.classList.add(styles.face);
+        const el = document.createElement("div");
+        container.appendChild(el);
+        el.classList.add(styles.face);
 
-      return {
-        spriteIndex:
-          currentSpriteIndexOffset++ % (spriteSheetRows * spriteSheetColumns),
-        offsetX,
-        offsetY,
-        isEvenColumn: Math.floor(i / gridColumns) % 2 === 0,
-        el,
-        isHidden: Math.random() < 0.1,
-        lastHidden: Date.now() - Math.random() * 10000,
-      };
-    });
+        return {
+          spriteIndex:
+            currentSpriteIndexOffset++ % (spriteSheetRows * spriteSheetColumns),
+          offsetX,
+          offsetY,
+          isEvenColumn: Math.floor(i / gridColumns) % 2 === 0,
+          el,
+          isHidden: Math.random() < 0.1,
+          lastHidden: Date.now() - Math.random() * 10000,
+        };
+      },
+    );
 
     let lastTick = Date.now();
     const tick = () => {
@@ -89,7 +125,7 @@ export function Faces() {
       container.style.top = containerY + "px";
       container.style.left = containerX + "px";
 
-      faces.forEach((face) => {
+      facesRef.current.forEach((face) => {
         if (face.offsetX + containerX > gridCellSize * (gridColumns - 1)) {
           face.offsetX -= gridCellSize * gridColumns;
         }
@@ -105,7 +141,11 @@ export function Faces() {
           }
         }
 
-        if (face.isHidden && now - face.lastHidden > 10000) {
+        if (
+          face.isHidden &&
+          now - face.lastHidden > 10000 &&
+          !isExitingRef.current
+        ) {
           face.lastHidden = now;
           face.isHidden = false;
 
@@ -115,7 +155,7 @@ export function Faces() {
         }
       });
 
-      faces.forEach(render);
+      facesRef.current.forEach(render);
 
       requestAnimationFrame(tick);
       lastTick = now;
@@ -125,9 +165,10 @@ export function Faces() {
 
     return () => {
       running = false;
-      faces.forEach((face) => {
+      facesRef.current.forEach((face) => {
         container.removeChild(face.el);
       });
+      facesRef.current = [];
     };
   }, []);
 
@@ -136,4 +177,4 @@ export function Faces() {
       <div ref={containerRef} className="relative" />
     </div>
   );
-}
+});

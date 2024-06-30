@@ -1,17 +1,21 @@
+import { useRef } from "react";
+
 import { Layout } from "../layout/layout";
 
-import { Faces } from "./faces";
+import { Faces, FacesHandle } from "./faces";
 
 export interface IntroProps {
   onStart: () => void;
 }
 
 export function Intro({ onStart }: IntroProps) {
+  const facesRef = useRef<FacesHandle>(null);
+
   return (
     <Layout
-      preview={<Faces />}
+      preview={<Faces ref={facesRef} />}
       editor={
-        <div className="w-full h-full flex flex-col justify-center desktop:text-end desktop:items-end gap-8 p-16">
+        <div className="root-transition w-full h-full flex flex-col justify-center desktop:text-end desktop:items-end gap-8 p-16">
           <h1 className="text-8xl font-black wght-800">Agori Avatars</h1>
           <p className="text-3xl">
             Create your own unique avatars! Express your personality with a fun
@@ -19,7 +23,14 @@ export function Intro({ onStart }: IntroProps) {
           </p>
           <div>
             <button
-              onClick={onStart}
+              onClick={() => {
+                if (!facesRef.current) {
+                  return;
+                }
+
+                facesRef.current.exit();
+                onStart();
+              }}
               className="font-bold rounded-xl px-8 py-3 text-3xl text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
             >
               Start
