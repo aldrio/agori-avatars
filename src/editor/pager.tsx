@@ -25,6 +25,15 @@ export function Pager({ className, pages }: PagerProps) {
   const navigationButtonsContainerRef = useRef<HTMLDivElement | null>(null);
   const navigationIndicatorRef = useRef<HTMLDivElement | null>(null);
 
+  // ensure scroll restoration doesn't interfere with the pager
+  useEffect(() => {
+    if (!pagesContainerRef.current) {
+      return;
+    }
+
+    pagesContainerRef.current.scrollLeft = 0;
+  }, []);
+
   useEffect(() => {
     if (!pagesContainerRef.current) {
       return;
@@ -121,6 +130,21 @@ export function Pager({ className, pages }: PagerProps) {
       window.removeEventListener("resize", repaintNavigationIndicator);
   }, [repaintNavigationIndicator]);
 
+  // we want to eagerly render all pages, but it's a bit too much all at once
+  // so we'll incrementally eagerly render them in instead.
+  const [incrementalRenderIndex, setIncrementalRenderIndex] = useState(0);
+  useEffect(() => {
+    if (incrementalRenderIndex >= totalPages) {
+      return;
+    }
+
+    const intervalHandle = setInterval(() => {
+      setIncrementalRenderIndex((prev) => prev + 1);
+    }, 100);
+
+    return () => clearInterval(intervalHandle);
+  }, [incrementalRenderIndex, totalPages]);
+
   return (
     <div className={cn("w-full h-full flex flex-col", className)}>
       {/* Pages */}
@@ -136,9 +160,11 @@ export function Pager({ className, pages }: PagerProps) {
             data-page={index}
             className="snap-always snap-center w-full h-full flex-shrink-0"
           >
-            <PageContents isVisible={index === currentPage}>
-              {page}
-            </PageContents>
+            {(index === currentPage || incrementalRenderIndex > index) && (
+              <PageContents isVisible={index === currentPage}>
+                {page}
+              </PageContents>
+            )}
           </div>
         ))}
       </div>
