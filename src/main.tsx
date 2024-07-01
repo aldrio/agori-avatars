@@ -6,6 +6,8 @@ import "@fontsource/lilita-one";
 import { App } from "./app/app.tsx";
 import "./index.css";
 
+import "./utils/analytics.ts";
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
