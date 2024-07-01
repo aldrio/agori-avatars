@@ -43,14 +43,22 @@ export function Pager({ className, pages }: PagerProps) {
     const pageElement = pagesContainerRef.current.querySelector(
       `[data-page="${currentPage}"]`,
     );
-    if (!pageElement) {
+    const navigationButtonElement =
+      navigationButtonsContainerRef.current?.querySelector(
+        `[data-page-button="${currentPage}"]`,
+      );
+    if (!pageElement || !navigationButtonElement) {
       return;
     }
 
+    // ensure the navigation button is visible
+    // NOTE: for some reason smooth scrolling doesn't work here on chrome
+    navigationButtonElement.scrollIntoView();
+
+    // only scroll the page if the user isn't currently scrolling
     if (userScrolling.current) {
       return;
     }
-
     pageElement.scrollIntoView({ behavior: "smooth" });
   }, [currentPage]);
 
@@ -92,9 +100,9 @@ export function Pager({ className, pages }: PagerProps) {
 
     const navigationStep =
       (lastButton.offsetLeft - firstButton.offsetLeft) / (totalPages - 1);
-    navigationIndicatorRef.current.style.left = `${
-      firstButton.offsetLeft + navigationStep * page
-    }px`;
+    navigationIndicatorRef.current.style.transform = `translateX(${
+      navigationStep * page + firstButton.offsetLeft
+    }px)`;
 
     // match the indicator width to the button width
     navigationIndicatorRef.current.style.width = `${
@@ -102,30 +110,31 @@ export function Pager({ className, pages }: PagerProps) {
     }px`;
   }, [totalPages]);
 
-  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
-    event.preventDefault();
+  const handleScroll = useCallback(
+    (event: React.UIEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      if (!pagesContainerRef.current) {
+        return;
+      }
 
-    if (!pagesContainerRef.current) {
-      return;
-    }
+      if (animationFrameHandle.current) {
+        cancelAnimationFrame(animationFrameHandle.current);
+      }
+      animationFrameHandle.current = requestAnimationFrame(
+        repaintNavigationIndicator,
+      );
 
-    if (animationFrameHandle.current) {
-      cancelAnimationFrame(animationFrameHandle.current);
-    }
-    animationFrameHandle.current = requestAnimationFrame(
-      repaintNavigationIndicator,
-    );
+      if (!userScrolling.current) {
+        return;
+      }
 
-    if (!userScrolling.current) {
-      return;
-    }
-
-    const scrollLeft = pagesContainerRef.current.scrollLeft;
-    const pageWidth = pagesContainerRef.current.scrollWidth / pages.length;
-    const currentPage = Math.round(scrollLeft / pageWidth);
-
-    onCurrentPageChange(currentPage);
-  };
+      const scrollLeft = pagesContainerRef.current.scrollLeft;
+      const pageWidth = pagesContainerRef.current.scrollWidth / totalPages;
+      const newPage = Math.round(scrollLeft / pageWidth);
+      onCurrentPageChange(newPage);
+    },
+    [totalPages, repaintNavigationIndicator],
+  );
 
   // update the navigation indicator on resize and initial mount
   useEffect(() => {
@@ -160,14 +169,9 @@ export function Pager({ className, pages }: PagerProps) {
         ref={pagesContainerRef}
         onScroll={handleScroll}
         onWheel={() => (userScrolling.current = true)}
-        onTouchStart={() => {
-          pagesContainerRef.current?.classList.remove("snap-mandatory");
-        }}
-        onTouchEnd={() => {
-          pagesContainerRef.current?.classList.add("snap-mandatory");
-        }}
+        onTouchStart={() => (userScrolling.current = true)}
         onClick={() => (userScrolling.current = true)}
-        className="grow flex flex-row overflow-x-scroll snap-x relative scrollbar-hide"
+        className="grow flex flex-row overflow-x-scroll snap-mandatory snap-x relative scrollbar-hide"
       >
         {pages.map(({ key, page }, index) => (
           <div
@@ -216,7 +220,7 @@ export function Pager({ className, pages }: PagerProps) {
         ))}
         <div
           ref={navigationIndicatorRef}
-          className="absolute h-2 bg-primary-500 "
+          className="absolute top-0 left-0 h-2 bg-primary-500 overflow-hidden pointer-events-none"
         />
       </div>
     </div>
