@@ -10,7 +10,7 @@ export function Layout({ preview, editor }: LayoutProps) {
         {/* the preview should not affect the layout of the page so position it absolutely */}
         <div className="absolute bottom-0 left-0 right-0 top-0">{preview}</div>
       </div>
-      <div className="relative min-h-[400px] grow desktop:order-1 h-full">
+      <div className="relative min-h-[400px] shrink desktop:order-1 h-full">
         {editor}
       </div>
     </div>

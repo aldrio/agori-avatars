@@ -48,7 +48,7 @@ export function Intro({ onStart }: IntroProps) {
             <a
               href="https://www.aldr.io"
               target="_blank"
-              className="underline font-bold hover:text-purple-800"
+              className="underline font-bold hover:text-primary-500"
             >
               Brandon Aldrich
             </a>
