@@ -20,6 +20,7 @@ export function Pager({ className, pages }: PagerProps) {
   const totalPages = pages.length;
 
   const userScrolling = useRef(false);
+  const animationFrameHandle = useRef<number | null>(null);
 
   const pagesContainerRef = useRef<HTMLDivElement | null>(null);
   const navigationButtonsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -101,12 +102,19 @@ export function Pager({ className, pages }: PagerProps) {
     }px`;
   }, [totalPages]);
 
-  const handleScroll = () => {
+  const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    event.preventDefault();
+
     if (!pagesContainerRef.current) {
       return;
     }
 
-    repaintNavigationIndicator();
+    if (animationFrameHandle.current) {
+      cancelAnimationFrame(animationFrameHandle.current);
+    }
+    animationFrameHandle.current = requestAnimationFrame(
+      repaintNavigationIndicator,
+    );
 
     if (!userScrolling.current) {
       return;
@@ -152,7 +160,14 @@ export function Pager({ className, pages }: PagerProps) {
         ref={pagesContainerRef}
         onScroll={handleScroll}
         onWheel={() => (userScrolling.current = true)}
-        className="grow flex flex-row overflow-x-scroll snap-mandatory snap-x relative scrollbar-hide"
+        onTouchStart={() => {
+          pagesContainerRef.current?.classList.remove("snap-mandatory");
+        }}
+        onTouchEnd={() => {
+          pagesContainerRef.current?.classList.add("snap-mandatory");
+        }}
+        onClick={() => (userScrolling.current = true)}
+        className="grow flex flex-row overflow-x-scroll snap-x relative scrollbar-hide"
       >
         {pages.map(({ key, page }, index) => (
           <div
