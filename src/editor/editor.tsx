@@ -125,7 +125,7 @@ export function PieceToggle({
   return (
     <button
       className={cn(
-        "border-4 rounded-xl aspect-square hover:bg-slate-100 active:bg-slate-200 shrink-0 transition-[border-color]",
+        "border-4 rounded-xl aspect-square hover:bg-slate-100 active:bg-slate-200 transition-[border-color] h-full",
         active && "border-primary-500",
       )}
       onClick={onPress}

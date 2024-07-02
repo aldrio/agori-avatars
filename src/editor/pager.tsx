@@ -201,7 +201,7 @@ export function Pager({ className, pages }: PagerProps) {
               onCurrentPageChange(index);
             }}
             className={cn(
-              "p-1 sm:p-2 pt-4 sm:pt-4 aspect-square hover:bg-slate-100 active:bg-slate-200 min-h-12 min-w-12",
+              "p-1 sm:p-2 pt-4 sm:pt-4 hover:bg-slate-100 active:bg-slate-200 min-h-12 h-full min-w-12 aspect-square",
               index === currentPage && "bg-slate-100",
             )}
           >
