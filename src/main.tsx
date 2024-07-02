@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import "@fontsource/lilita-one";
+import "@fontsource/lilita-one/latin-400.css";
 
 import { App } from "./app/app.tsx";
 import "./index.css";
