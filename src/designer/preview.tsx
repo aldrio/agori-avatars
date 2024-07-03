@@ -67,7 +67,7 @@ export function Preview({
           timeout={10000}
           in
         >
-          <div className={cn("absolute top-0 left-0 bottom-0 right-0")}>
+          <div className="absolute top-0 left-0 bottom-0 right-0 translate-y-full">
             <AvatarDesign
               design={design}
               avatarStyle={AvatarStyle.Transparent}

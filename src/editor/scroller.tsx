@@ -134,7 +134,7 @@ export function Scroller({
           )}
           onClick={scrollTowardsStart}
         >
-          <div className="rounded-full border-4 bg-white p-2">
+          <div className="rounded-full border-4 bg-white p-2 hover:bg-slate-100 active:bg-slate-200">
             {horizontal ? <TbArrowLeft /> : <TbArrowUp />}
           </div>
         </button>
@@ -158,7 +158,7 @@ export function Scroller({
           )}
           onClick={scrollTowardsEnd}
         >
-          <div className="rounded-full border-4 bg-white p-2">
+          <div className="rounded-full border-4 bg-white p-2 hover:bg-slate-100 active:bg-slate-200">
             {horizontal ? <TbArrowRight /> : <TbArrowDown />}
           </div>
         </button>

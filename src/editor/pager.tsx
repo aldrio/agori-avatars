@@ -212,7 +212,7 @@ export function Pager({ className, pages }: PagerProps) {
                 filter:
                   index === currentPage
                     ? "hue-rotate(-37deg) grayscale(0%) brightness(100%)"
-                    : "hue-rotate(-37deg) grayscale(100%) brightness(200%)",
+                    : "hue-rotate(-37deg) grayscale(100%) brightness(178%)",
                 transition: "filter 0.2s",
               }}
             />

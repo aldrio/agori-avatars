@@ -1,9 +1,10 @@
 import { useState } from "react";
 
-import { Preview } from "../app/preview";
 import { AvatarDesignData, getRandomAvatarDesignData } from "../avatars";
 import { Editor } from "../editor/editor";
 import { Layout } from "../layout/layout";
+
+import { Preview } from "./preview";
 
 export interface DesignerProps {}
 
