@@ -1,4 +1,10 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 
 import styles from "./faces.module.css";
 
@@ -24,19 +30,67 @@ export interface FacesProps {
  * A bunch of avatar faces that move around the screen
  */
 export const Faces = forwardRef((_props: FacesProps, ref) => {
+  const outerContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const isExitingRef = useRef(false);
   const facesRef = useRef<Face[]>([]);
+
+  // sprite sheet
+  const spriteSheetSpriteSize = 50;
+  const spriteSheetRows = 20;
+  const spriteSheetColumns = 20;
+
+  // grid
+  const gridCellSize = 50;
+  const [{ gridRows, gridColumns }, setGrid] = useState({
+    gridRows: 0,
+    gridColumns: 0,
+  });
+
+  // measure the container size
+  useEffect(() => {
+    const outerContainer = outerContainerRef.current;
+    if (!outerContainer) {
+      return;
+    }
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) {
+        return;
+      }
+
+      const { width, height } = entry.contentRect;
+
+      let gridRows = Math.ceil(height / gridCellSize) + 1;
+      let gridColumns = Math.ceil(width / gridCellSize) + 1 * 2;
+
+      // round up the nearest 5 so that we don't constantly resize
+      gridColumns = Math.ceil(gridColumns / 5) * 5;
+      gridRows = Math.ceil(gridRows / 5) * 5;
+
+      setGrid({
+        gridRows,
+        gridColumns,
+      });
+    });
+
+    resizeObserver.observe(outerContainer);
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   useImperativeHandle(
     ref,
     () => ({
       exit: () => {
         isExitingRef.current = true;
-
+        const now = Date.now();
         facesRef.current.forEach((face) => {
           setTimeout(() => {
             face.isHidden = true;
+            face.lastHidden = now;
           }, Math.random() * 250);
         });
       },
@@ -44,6 +98,7 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
     [],
   );
 
+  // handle the animation
   useEffect(() => {
     let running = true;
     const container = containerRef.current;
@@ -51,16 +106,9 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       return;
     }
 
-    const maxDim = Math.max(window.innerWidth, window.innerHeight);
-
-    const gridCellSize = 50;
-
-    const gridColumns = Math.ceil(maxDim / gridCellSize);
-    const gridRows = gridColumns;
-
-    const spriteSheetSpriteSize = 100;
-    const spriteSheetRows = 20;
-    const spriteSheetColumns = 20;
+    if (gridColumns === 0 || gridRows === 0) {
+      return;
+    }
 
     let currentSpriteIndexOffset = Math.floor(
       Math.random() * spriteSheetColumns * spriteSheetRows,
@@ -72,11 +120,12 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       face.el.style.top = `${face.offsetY - (face.isEvenColumn ? 0 : gridCellSize / 2)}px`;
 
       // sprite sheet position
-      const spriteX = face.spriteIndex % spriteSheetColumns;
-      const spriteY = Math.floor(face.spriteIndex / spriteSheetColumns);
-      face.el.style.backgroundPosition = `${spriteX * spriteSheetSpriteSize}px ${
-        spriteY * spriteSheetSpriteSize
-      }px`;
+      const spriteX =
+        (face.spriteIndex % spriteSheetColumns) * spriteSheetSpriteSize;
+      const spriteY =
+        Math.floor(face.spriteIndex / spriteSheetColumns) *
+        spriteSheetSpriteSize;
+      face.el.style.backgroundPosition = `${-spriteX}px ${-spriteY}px`;
 
       // hide or show
       face.el.style.animationName = face.isHidden ? styles.hide : styles.show;
@@ -86,8 +135,8 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       (_, i) => {
         // the position on the grid, in terms of how offset it is from
         // the moving container
-        const offsetX = Math.floor(i / gridColumns) * gridCellSize;
-        const offsetY = (i % gridRows) * gridCellSize;
+        const offsetX = (i % gridColumns) * gridCellSize;
+        const offsetY = Math.floor(i / gridColumns) * gridCellSize;
 
         const el = document.createElement("div");
         container.appendChild(el);
@@ -98,7 +147,7 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
             currentSpriteIndexOffset++ % (spriteSheetRows * spriteSheetColumns),
           offsetX,
           offsetY,
-          isEvenColumn: Math.floor(i / gridColumns) % 2 === 0,
+          isEvenColumn: Math.floor(i % gridColumns) % 2 === 0,
           el,
           isHidden: Math.random() < 0.1,
           lastHidden: Date.now() - Math.random() * 10000,
@@ -107,6 +156,9 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
     );
 
     let lastTick = Date.now();
+
+    let containerX = 0;
+    let containerY = 0;
     const tick = () => {
       if (!running) {
         return;
@@ -116,18 +168,14 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       const delta = Math.min((now - lastTick) / 1000, 1);
 
       // move the container
-      const boundingRect = container.getBoundingClientRect();
-      const parentBoundingRect =
-        container.offsetParent!.getBoundingClientRect();
-      const containerX =
-        boundingRect.left - parentBoundingRect.left + 25 * delta;
-      const containerY = boundingRect.top - parentBoundingRect.top + 25 * delta;
-      container.style.top = containerY + "px";
-      container.style.left = containerX + "px";
+      containerX += 25 * delta;
+      containerY += 25 * delta;
 
+      // update the faces
       facesRef.current.forEach((face) => {
         if (face.offsetX + containerX > gridCellSize * (gridColumns - 1)) {
           face.offsetX -= gridCellSize * gridColumns;
+          face.isEvenColumn = !face.isEvenColumn;
         }
 
         if (face.offsetY + containerY > gridCellSize * (gridRows - 1)) {
@@ -155,6 +203,7 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
         }
       });
 
+      container.style.translate = `${containerX.toFixed(2)}px ${containerY.toFixed(2)}px`;
       facesRef.current.forEach(render);
 
       requestAnimationFrame(tick);
@@ -170,10 +219,10 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       });
       facesRef.current = [];
     };
-  }, []);
+  }, [gridColumns, gridRows]);
 
   return (
-    <div className="h-full w-full overflow-hidden">
+    <div ref={outerContainerRef} className="h-full w-full overflow-hidden">
       <div className="absolute top-0 left-0 w-full h-full bg-primary-500 root-transition" />
       <div ref={containerRef} className="relative" />
     </div>

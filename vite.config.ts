@@ -6,5 +6,5 @@ export default defineConfig({
   plugins: [react()],
   build: {
     assetsInlineLimit: 15000,
-  }
+  },
 });

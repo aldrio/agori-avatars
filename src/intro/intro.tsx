@@ -20,7 +20,7 @@ export function Intro({ onStart }: IntroProps) {
           <h1 className="text-6xl md:text-7xl font-bold text-slate-800 font-title">
             Agori Avatars
           </h1>
-          <p className="text-2xl md:text-3xl text-slate-600 font-light">
+          <p className="text-2xl md:text-3xl text-slate-700 font-light">
             Create your own unique avatars! Express your personality with a fun
             and colorful design.
           </p>

@@ -12,7 +12,6 @@ import "./app.css";
 export function App() {
   const [inIntro, setInIntro] = useState(true);
 
-
   return (
     <TransitionGroup>
       {inIntro ? (
