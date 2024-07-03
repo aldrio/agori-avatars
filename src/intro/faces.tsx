@@ -60,10 +60,14 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
         return;
       }
 
+      if (isExitingRef.current) {
+        return;
+      }
+
       const { width, height } = entry.contentRect;
 
-      let gridRows = Math.ceil(height / gridCellSize) + 1;
-      let gridColumns = Math.ceil(width / gridCellSize) + 1 * 2;
+      let gridRows = Math.ceil(height / gridCellSize) + 2;
+      let gridColumns = Math.ceil(width / gridCellSize) + 1;
 
       // round up the nearest 5 so that we don't constantly resize
       gridColumns = Math.ceil(gridColumns / 5) * 5;
@@ -91,7 +95,7 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
           setTimeout(() => {
             face.isHidden = true;
             face.lastHidden = now;
-          }, Math.random() * 250);
+          }, Math.random() * 300);
         });
       },
     }),
