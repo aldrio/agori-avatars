@@ -12,6 +12,7 @@ import { cn } from "../utils/cn";
 
 import { NavigationIcons } from "./icons";
 import { Pager } from "./pager";
+import { Scroller } from "./scroller";
 
 export interface EditorProps {
   className?: string;
@@ -76,28 +77,31 @@ export function PieceOptions({
       {selectedPiece.modifiers
         .map<[PieceId, Piece]>((pieceId) => [pieceId, Pieces[pieceId]])
         .map(([modifierPieceId, modifierPiece]) => (
-          <div
+          <Scroller
             key={modifierPieceId}
-            className="shrink-0 flex flex-row overflow-x-scroll h-24 sm:h-32 p-4 gap-4 border-t-2 scrollbar-hide overscroll-contain"
+            horizontal
+            className="shrink-0 border-t-2 overscroll-contain h-24 sm:h-32"
           >
-            {Object.values(modifierPiece.variants).map((variant) => (
-              <PieceToggle
-                key={`${selectedPieceVariantId}-${variant.id}`}
-                onPress={() =>
-                  onDesignChange({
-                    ...design,
-                    [modifierPieceId]: variant.id,
-                  })
-                }
-                active={variant.id === design[modifierPieceId]}
-                design={design}
-                pieceId={pieceId}
-                variantId={selectedPieceVariantId}
-                modifierPieceId={modifierPieceId}
-                modifierVariantId={variant.id}
-              />
-            ))}
-          </div>
+            <div className="h-full flex flex-row p-4 gap-4">
+              {Object.values(modifierPiece.variants).map((variant) => (
+                <PieceToggle
+                  key={`${selectedPieceVariantId}-${variant.id}`}
+                  onPress={() =>
+                    onDesignChange({
+                      ...design,
+                      [modifierPieceId]: variant.id,
+                    })
+                  }
+                  active={variant.id === design[modifierPieceId]}
+                  design={design}
+                  pieceId={pieceId}
+                  variantId={selectedPieceVariantId}
+                  modifierPieceId={modifierPieceId}
+                  modifierVariantId={variant.id}
+                />
+              ))}
+            </div>
+          </Scroller>
         ))}
     </div>
   );
