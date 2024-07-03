@@ -7,7 +7,7 @@ export const PieceTransforms: Record<
 > = {
   backdropColor: {},
   mouth: {
-    translateY: -160,
+    translateY: -145,
     translateX: -125,
     scale: 3.5,
   },
@@ -27,9 +27,9 @@ export const PieceTransforms: Record<
     translateY: -20,
   },
   nose: {
-    scale: 4.0,
-    translateX: -150,
-    translateY: -150,
+    scale: 5.0,
+    translateX: -200,
+    translateY: -200,
   },
   eyebrows: {
     scale: 2.5,
@@ -65,6 +65,10 @@ export const PieceTransforms: Record<
   hair: {},
   ears: {},
   hat: {},
-  shirt: {},
+  shirt: {
+    scale: 1.5,
+    translateX: -25,
+    translateY: -50,
+  },
   shirtGraphic: {},
 };

@@ -15,6 +15,9 @@ export type AvatarDesignPieceProps = {
 
   /** Preview how a different modifier would look */
   modifierVariantId?: PieceVariantId;
+
+  /** Visibility mode */
+  visibility?: boolean;
 };
 
 /**
@@ -36,6 +39,7 @@ function InnerAvatarPiece({
   variantId: chosenVariantId,
   modifierPieceId,
   modifierVariantId,
+  visibility,
 }: Omit<AvatarDesignPieceProps, "design">) {
   const prefix = useAvatarPrefix();
   const design = useAvatarDesign();
@@ -73,6 +77,20 @@ function InnerAvatarPiece({
     (!modifierPieceId || modifierPieceId === chosenPieceId) &&
     chosenPieceId.endsWith("Color");
 
+  let renderModifierForVisibility = null;
+  if (visibility) {
+    // when in visibility mode, render the modifier as a color for nose and ears
+    if (["nose", "ears"].includes(chosenPieceId)) {
+      if (modifierPieceId === "skinColor") {
+        renderModifierForVisibility = "skinColor";
+      }
+    }
+  }
+
+  const needsBackground = ["nose", "mouth", "ears", "eyes"].includes(
+    chosenPieceId,
+  );
+
   return (
     <svg
       width="100%"
@@ -91,15 +109,36 @@ function InnerAvatarPiece({
             fill={`url(#${prefix}${chosenPieceId}Pattern)`}
           />
         )}
+        {renderModifierForVisibility && (
+          <circle
+            id={`${prefix}${renderModifierForVisibility}`}
+            cx={50}
+            cy={50}
+            r={40}
+            fill={`url(#${prefix}${renderModifierForVisibility}Pattern)`}
+          />
+        )}
       </defs>
 
-      {chosenPieceId === "hair" ? (
+      {visibility && needsBackground && (
+        <circle cx={50} cy={50} r={40} fill="#e2e8f0" />
+      )}
+
+      {!renderModifierForVisibility && (
         <>
-          <use href={`#${prefix}hairBack`} transform={transform} />
-          <use href={`#${prefix}hairFront`} transform={transform} />
+          {chosenPieceId === "hair" ? (
+            <>
+              <use href={`#${prefix}hairBack`} transform={transform} />
+              <use href={`#${prefix}hairFront`} transform={transform} />
+            </>
+          ) : (
+            <use href={`#${prefix}${chosenPieceId}`} transform={transform} />
+          )}
         </>
-      ) : (
-        <use href={`#${prefix}${chosenPieceId}`} transform={transform} />
+      )}
+
+      {renderModifierForVisibility && (
+        <use href={`#${prefix}${renderModifierForVisibility}`} />
       )}
     </svg>
   );
