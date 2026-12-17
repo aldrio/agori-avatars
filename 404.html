@@ -8,19 +8,15 @@
     <link rel="stylesheet" href="/src/not-found.css" />
   </head>
   <body>
-    <!-- styled to match src/intro/intro.tsx -->
     <main
-      class="min-h-dvh flex flex-col items-center justify-center gap-8 p-8 text-center"
+      class="min-h-dvh flex flex-col items-center justify-center gap-6 p-8 text-center text-white bg-primary-600"
     >
-      <h1 class="text-6xl md:text-7xl font-bold text-slate-800 font-title">
-        Page not found
-      </h1>
-      <p class="text-2xl md:text-3xl text-slate-700 font-light">
-        There is nothing at this address.
-      </p>
+      <h1 class="text-[2.5rem] leading-tight font-bold">Page not found</h1>
+      <p class="text-xl">There is nothing at this address.</p>
+      <!-- the Start button from src/intro/intro.tsx, with the colors swapped -->
       <a
         href="/"
-        class="rounded-xl px-8 py-3 text-3xl text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 font-title"
+        class="rounded-xl px-8 py-3 text-3xl text-primary-600 bg-white hover:bg-primary-50 active:bg-primary-100 font-title"
       >
         <span class="flex flex-row gap-4 items-center">
           Make an avatar
