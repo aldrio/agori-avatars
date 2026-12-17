@@ -20,6 +20,8 @@ interface Face {
   lastHidden: number;
   /** how long after the sprite sheet loads to pop in, in ms */
   popInDelay: number;
+  /** whether the avatar or its placeholder circle has been shown yet */
+  isRevealed: boolean;
 }
 
 export interface FacesHandle {
@@ -38,7 +40,11 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const isExitingRef = useRef(false);
   const facesRef = useRef<Face[]>([]);
+  const spriteSheetRequestedAtRef = useRef(0);
   const spriteSheetLoadedAtRef = useRef<number | null>(null);
+
+  // how long to wait for the sprite sheet before showing placeholder circles
+  const placeholderDelay = 750;
 
   // sprite sheet
   const spriteSheetSpriteSize = 50;
@@ -66,6 +72,7 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       spriteSheetLoadedAtRef.current = Date.now();
     };
     image.src = url;
+    spriteSheetRequestedAtRef.current = Date.now();
 
     return () => {
       image.onload = null;
@@ -157,10 +164,21 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       face.el.style.backgroundPosition = `${-spriteX}px ${-spriteY}px`;
 
       // swap the placeholder circle for the avatar
+      const now = Date.now();
       const loadedAt = spriteSheetLoadedAtRef.current;
-      const isLoaded =
-        loadedAt !== null && Date.now() - loadedAt >= face.popInDelay;
+      const isLoaded = loadedAt !== null && now - loadedAt >= face.popInDelay;
       face.el.classList.toggle(styles.loaded, isLoaded);
+
+      // show nothing at first, so that quick loads skip the placeholders
+      if (!face.isRevealed) {
+        const isSlow =
+          (loadedAt ?? now) - spriteSheetRequestedAtRef.current >=
+          placeholderDelay;
+        if (isExitingRef.current || !(isLoaded || isSlow)) {
+          return;
+        }
+        face.isRevealed = true;
+      }
 
       // hide or show
       if (face.isHidden) {
@@ -193,6 +211,7 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
           isHidden: Math.random() < 0.1,
           lastHidden: Date.now() - Math.random() * 10000,
           popInDelay: Math.random() * 500,
+          isRevealed: false,
         };
       },
     );

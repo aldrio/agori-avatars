@@ -11,6 +11,8 @@
     transparent 18px
   );
 
+  /* invisible until an animation shows it */
+  opacity: 0;
   animation-duration: 0.5s;
   animation-fill-mode: forwards;
 }
