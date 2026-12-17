@@ -1,0 +1,5 @@
+@import "@fontsource/lilita-one/latin-400.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
