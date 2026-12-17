@@ -4,26 +4,22 @@
   width: 50px;
   height: 50px;
 
-  /* the circle sits behind each avatar and shows while the sprite sheet loads */
-  background-image: url("./sprite-sheet.webp"),
-    radial-gradient(circle at 25px 30px, #9e7bff 17px, transparent 18px);
-  background-size:
-    1000px,
-    50px 50px;
+  /* a plain circle, shown until the sprite sheet loads */
+  background-image: radial-gradient(
+    circle at 25px 30px,
+    #9e7bff 17px,
+    transparent 18px
+  );
 
+  /* invisible until an animation shows it */
+  opacity: 0;
   animation-duration: 0.5s;
   animation-fill-mode: forwards;
 }
 
-/*
- * Phones only show about 100 avatars, so load just the first 5 rows of the
- * sheet. The background repeats, so the other rows reuse the same avatars.
- */
-@media (max-width: 640px) {
-  .face {
-    background-image: url("./sprite-sheet-phone.webp"),
-      radial-gradient(circle at 25px 30px, #9e7bff 17px, transparent 18px);
-  }
+.loaded {
+  background-image: var(--sprite-sheet);
+  background-size: 1000px;
 }
 
 @keyframes hide {
@@ -42,6 +38,22 @@
 }
 
 @keyframes show {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* same as show, but a separate name so that switching to show replays it */
+@keyframes showPlaceholder {
   0% {
     opacity: 0;
     transform: scale(0.2);

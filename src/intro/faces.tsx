@@ -7,6 +7,8 @@ import {
 } from "react";
 
 import styles from "./faces.module.css";
+import spriteSheetUrl from "./sprite-sheet.webp";
+import spriteSheetPhoneUrl from "./sprite-sheet-phone.webp";
 
 interface Face {
   spriteIndex: number;
@@ -16,6 +18,10 @@ interface Face {
   el: HTMLDivElement;
   isHidden: boolean;
   lastHidden: number;
+  /** how long after the sprite sheet loads to pop in, in ms */
+  popInDelay: number;
+  /** whether the avatar or its placeholder circle has been shown yet */
+  isRevealed: boolean;
 }
 
 export interface FacesHandle {
@@ -34,6 +40,13 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const isExitingRef = useRef(false);
   const facesRef = useRef<Face[]>([]);
+  const spriteSheetRequestedAtRef = useRef(0);
+  const spriteSheetLoadedAtRef = useRef<number | null>(null);
+
+  // how long to wait for the sprite sheet before showing placeholder circles
+  const placeholderDelay = 750;
+  // once the circles show, keep them this long so that they don't just flash
+  const placeholderMinDuration = 500;
 
   // sprite sheet
   const spriteSheetSpriteSize = 50;
@@ -46,6 +59,27 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
     gridRows: 0,
     gridColumns: 0,
   });
+
+  // load the sprite sheet, so that the avatars can pop in once it's ready
+  useEffect(() => {
+    // Phones only show about 100 avatars, so load just the first 5 rows of the
+    // sheet. The background repeats, so the other rows reuse the same avatars.
+    const url = window.matchMedia("(max-width: 640px)").matches
+      ? spriteSheetPhoneUrl
+      : spriteSheetUrl;
+
+    const image = new Image();
+    image.onload = () => {
+      containerRef.current?.style.setProperty("--sprite-sheet", `url(${url})`);
+      spriteSheetLoadedAtRef.current = Date.now();
+    };
+    image.src = url;
+    spriteSheetRequestedAtRef.current = Date.now();
+
+    return () => {
+      image.onload = null;
+    };
+  }, []);
 
   // measure the container size
   useEffect(() => {
@@ -131,8 +165,38 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
         spriteSheetSpriteSize;
       face.el.style.backgroundPosition = `${-spriteX}px ${-spriteY}px`;
 
+      // swap the placeholder circle for the avatar
+      const now = Date.now();
+      const loadedAt = spriteSheetLoadedAtRef.current;
+      const placeholdersAt =
+        spriteSheetRequestedAtRef.current + placeholderDelay;
+      const isSlow = (loadedAt ?? now) >= placeholdersAt;
+
+      let isLoaded = false;
+      if (loadedAt !== null) {
+        const popInAt = isSlow
+          ? Math.max(loadedAt, placeholdersAt + placeholderMinDuration)
+          : loadedAt;
+        isLoaded = now >= popInAt + face.popInDelay;
+      }
+      face.el.classList.toggle(styles.loaded, isLoaded);
+
+      // show nothing at first, so that quick loads skip the placeholders
+      if (!face.isRevealed) {
+        if (isExitingRef.current || !(isLoaded || isSlow)) {
+          return;
+        }
+        face.isRevealed = true;
+      }
+
       // hide or show
-      face.el.style.animationName = face.isHidden ? styles.hide : styles.show;
+      if (face.isHidden) {
+        face.el.style.animationName = styles.hide;
+      } else {
+        face.el.style.animationName = isLoaded
+          ? styles.show
+          : styles.showPlaceholder;
+      }
     };
 
     facesRef.current = Array.from({ length: gridColumns * gridRows }).map(
@@ -155,6 +219,8 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
           el,
           isHidden: Math.random() < 0.1,
           lastHidden: Date.now() - Math.random() * 10000,
+          popInDelay: Math.random() * 500,
+          isRevealed: false,
         };
       },
     );
