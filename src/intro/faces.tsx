@@ -45,6 +45,8 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
 
   // how long to wait for the sprite sheet before showing placeholder circles
   const placeholderDelay = 750;
+  // once the circles show, keep them this long so that they don't just flash
+  const placeholderMinDuration = 500;
 
   // sprite sheet
   const spriteSheetSpriteSize = 50;
@@ -166,14 +168,21 @@ export const Faces = forwardRef((_props: FacesProps, ref) => {
       // swap the placeholder circle for the avatar
       const now = Date.now();
       const loadedAt = spriteSheetLoadedAtRef.current;
-      const isLoaded = loadedAt !== null && now - loadedAt >= face.popInDelay;
+      const placeholdersAt =
+        spriteSheetRequestedAtRef.current + placeholderDelay;
+      const isSlow = (loadedAt ?? now) >= placeholdersAt;
+
+      let isLoaded = false;
+      if (loadedAt !== null) {
+        const popInAt = isSlow
+          ? Math.max(loadedAt, placeholdersAt + placeholderMinDuration)
+          : loadedAt;
+        isLoaded = now >= popInAt + face.popInDelay;
+      }
       face.el.classList.toggle(styles.loaded, isLoaded);
 
       // show nothing at first, so that quick loads skip the placeholders
       if (!face.isRevealed) {
-        const isSlow =
-          (loadedAt ?? now) - spriteSheetRequestedAtRef.current >=
-          placeholderDelay;
         if (isExitingRef.current || !(isLoaded || isSlow)) {
           return;
         }
